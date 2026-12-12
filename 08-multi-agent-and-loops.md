@@ -54,7 +54,26 @@ git worktree remove ../beancafe-coupon
 
 ---
 
-## 🔥 3. 심화 (Deep Dive): Ralph Loop(외부 루프 패턴)과 상태 파일 핸드오프
+## 🧪 3. 실전 Before vs After: Doom Loop(무한 삽질) 차단 로그
+
+```text
+[❌ Before — Stop Rule·예산 상한 없이 자율 루프 실행]
+Iteration 1: ./gradlew test → Connection refused (로컬 DB 안 켜짐) → AI가 코드 수정 시도
+Iteration 2: ./gradlew test → Connection refused → AI가 설정 파일 엉뚱하게 수정
+...
+Iteration 19: 여전히 Connection refused → API 비용 $18 소진 + 멀쩡한 코드 12개 망가짐!
+
+[✅ After — 동일 에러 3회 중단(Circuit Breaker) + 예산 상한 적용]
+Iteration 1: Connection refused (1/3)
+Iteration 2: Connection refused (2/3)
+Iteration 3: Connection refused (3/3) → 🛑 루프 즉시 강제 정지!
+AI 보고: "동일한 DB 연결 오류가 3회 반복되어 중단했습니다.
+          코드 버그가 아니라 로컬 PostgreSQL(5432) 미실행으로 추정됩니다. 확인 부탁드립니다."
+```
+
+---
+
+## 🔥 4. 심화 (Deep Dive): Ralph Loop(외부 루프 패턴)과 상태 파일 핸드오프
 
 - **문제**: 한 세션 안에서 루프를 30번 돌리면 20번째부터 컨텍스트가 꽉 차서 멍청해집니다(Context Rot).
 - **해법 (외부 자율 루프 / Fresh-Context Loop)**:

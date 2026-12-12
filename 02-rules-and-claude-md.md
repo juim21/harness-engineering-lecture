@@ -60,7 +60,27 @@
 
 ---
 
-## 🔥 3. 심화 (Deep Dive): "말(Instruction)"을 "기계적 제약(Constraint)"으로 승격하라!
+## 🧪 3. 실전 Before vs After: `CLAUDE.md` 한 장의 차이 (실제 세션 로그)
+
+```text
+[❌ Before — CLAUDE.md 없이 요청]
+나: 주문 서비스에 새 할인 정책 적용해줘.
+AI: (OrderServiceImpl.java를 열고)
+    @Autowired private RateDiscountPolicy discountPolicy;   // 필드 주입 + 구체 클래스 의존!
+    "수정했습니다! 테스트는 생략했습니다."
+→ DIP 위반 + 필드 주입 + 컴파일 확인도 안 됨.
+
+[✅ After — 60줄 CLAUDE.md 적용 후 동일 요청]
+나: 주문 서비스에 새 할인 정책 적용해줘.
+AI: (CLAUDE.md 규칙 확인 → 생성자 주입 + 인터페이스 의존 + 테스트 필수!)
+    private final DiscountPolicy discountPolicy;
+    → ./gradlew test --tests "*OrderServiceTest" 실행 → BUILD SUCCESSFUL (4 tests passed)
+    "수정 및 단위 테스트 4건 통과 확인 완료했습니다."
+```
+
+---
+
+## 🔥 4. 심화 (Deep Dive): "말(Instruction)"을 "기계적 제약(Constraint)"으로 승격하라!
 
 하네스 엔지니어링의 가장 중요한 철학입니다!
 - **약한 하네스 (지시문 의존)**: `CLAUDE.md`에 *"필드 주입(`@Autowired`) 쓰지 마!"*라고 글로만 적음 → 10번 중 1번은 AI가 깜빡하고 어김!

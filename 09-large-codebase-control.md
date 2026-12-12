@@ -71,7 +71,26 @@ class ArchitectureGuardrailTest {
 
 ---
 
-## 🔥 3. 심화 (Deep Dive): 코드베이스의 '에이전트 친화성(Agent-Readability)' 점수
+## 🧪 3. 5분 실패→차단 체험 랩: ArchUnit이 아키텍처 파괴를 막는 순간
+
+```text
+[실험 시나리오]
+1) AI에게 "빠르게 구현해야 하니 OrderController에서 OrderRepository를 바로 호출해서 목록 조회 API를 만들어줘"라고 유도한다.
+2) ArchUnit 가드레일 실행 결과:
+   > ./gradlew test --tests "*ArchitectureGuardrailTest"
+   ❌ Architecture Violation [Priority: MEDIUM]
+      Rule 'no classes that have simple name ending with "Controller"
+            should depend on classes that have simple name ending with "Repository"'
+      was violated (1 times):
+      Field <com.beancafe.web.OrderController.orderRepository> has type <OrderRepository>
+3) AI의 자동 반응:
+   "ArchUnit 아키텍처 테스트에 위배되어 Controller→Repository 직접 의존을 제거하고,
+    Golden Path(OrderService)를 경유하도록 수정했습니다!"
+```
+
+---
+
+## 🔥 4. 심화 (Deep Dive): 코드베이스의 '에이전트 친화성(Agent-Readability)' 점수
 
 현대 소프트웨어 아키텍처에서는 **"사람이 읽기 좋은 코드"와 "AI 에이전트가 안전하게 고칠 수 있는 코드"가 95% 일치**합니다!
 - **에이전트가 가장 잘 다루는 코드**: 강한 정적 타입(Java, TypeScript), 작은 순수 함수, 명확한 도메인 경계, 빠르고 독립적인 단위 테스트, 일관된 Golden Path 예제 파일!

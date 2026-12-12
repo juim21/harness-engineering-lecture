@@ -77,7 +77,27 @@ LLM은 확률적이라 `CLAUDE.md`에 *"수정할 때마다 포매터 돌려줘"
 
 ---
 
-## 🔥 4. 심화 (Deep Dive): 결정적(Deterministic) 가드레일 vs 확률적(Probabilistic) 가드레일
+## 🧪 4. 5분 실패→차단 체험 랩: "일부러 테스트를 깨뜨리고 퇴근시켜 보기"
+
+하네스의 진짜 위력은 **정상 동작할 때가 아니라, AI가 꼼수를 부리거나 실패한 채 끝내려 할 때** 드러납니다!
+
+```text
+[실험 시나리오]
+1) 일부러 OrderServiceTest의 기대값을 틀리게 만들거나, 컴파일 에러를 심는다.
+2) Hook이 없는 상태(Before):
+   AI: "수정 완료했습니다!" (테스트를 안 돌렸거나 실패 로그를 무시하고 종료)
+3) PostToolUse + Stop Hook 적용 후(After):
+   AI: "수정 완료했습니다!" → [Stop Hook 자동 실행: ./gradlew test]
+   → EXIT CODE 2 반환:
+      "[STOP GATE] OrderServiceTest.createOrder() FAILED (expected 1000, actual 0)"
+   → AI가 강제로 루프에 복귀:
+      "아, 할인 금액 계산 누락을 발견했습니다. 수정 후 재검증하겠습니다!"
+   → 재실행 → BUILD SUCCESSFUL (EXIT 0) → 그때서야 종료 허가!
+```
+
+---
+
+## 🔥 5. 심화 (Deep Dive): 결정적(Deterministic) 가드레일 vs 확률적(Probabilistic) 가드레일
 
 하네스 설계의 황금 원칙입니다!
 
